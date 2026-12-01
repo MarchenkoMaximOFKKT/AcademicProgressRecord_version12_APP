@@ -17,12 +17,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +55,8 @@ fun SubjectListScreen(
         uiState = uiState,
         onQueryChange = viewModel::onQueryChange,
         onSubjectClick = onSubjectClick,
+        onRefresh = viewModel::refresh,
+        onMessageShown = viewModel::onMessageShown,
         onSaveSubject = viewModel::saveSubject,
         onDeleteSubject = viewModel::deleteSubject
     )
@@ -61,20 +68,36 @@ fun SubjectListContent(
     uiState: ListUiState,
     onQueryChange: (String) -> Unit,
     onSubjectClick: (Int) -> Unit,
+    onRefresh: () -> Unit = {},
+    onMessageShown: () -> Unit = {},
     onSaveSubject: (Subject) -> Unit = {},
     onDeleteSubject: (Int) -> Unit = {}
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
     var showAddDialog by remember { mutableStateOf(false) }
     var subjectToEdit by remember { mutableStateOf<Subject?>(null) }
     var subjectToDelete by remember { mutableStateOf<Subject?>(null) }
 
+    LaunchedEffect(uiState.message) {
+        uiState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Журнал успішності") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Журнал успішності") },
+                actions = { TextButton(onClick = onRefresh) { Text("Оновити") } }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Додати предмет")
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(horizontal = 16.dp)) {
             OutlinedTextField(
@@ -85,7 +108,11 @@ fun SubjectListContent(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
-            if (uiState.subjects.isEmpty()) {
+            if (uiState.isRefreshing) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            if (uiState.subjects.isEmpty() && !uiState.isRefreshing) {
                 Text("Предметів поки немає. Натисни «+», щоб додати")
             }
             LazyColumn(
@@ -149,14 +176,4 @@ fun SubjectCard(
             ItemMenu(onEdit = onEdit, onDelete = onDelete)
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun SubjectListContentPreview() {
-    SubjectListContent(
-        uiState = ListUiState(subjects = sampleSubjects),
-        onQueryChange = {},
-        onSubjectClick = {}
-    )
 }

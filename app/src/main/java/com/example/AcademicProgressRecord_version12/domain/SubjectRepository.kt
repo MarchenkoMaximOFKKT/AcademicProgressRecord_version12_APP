@@ -9,8 +9,10 @@ interface SubjectRepository {
     fun observeSubject(id: Int): Flow<Subject?>
     fun observeComponents(subjectId: Int): Flow<List<GradeComponent>>
 
-    suspend fun saveSubject(subject: Subject)
-    suspend fun deleteSubject(id: Int)
-    suspend fun saveComponent(component: GradeComponent)
-    suspend fun deleteComponent(component: GradeComponent)
+    suspend fun refresh(): DataResult
+
+    suspend fun saveSubject(subject: Subject): DataResult
+    suspend fun deleteSubject(id: Int): DataResult
+    suspend fun saveComponent(component: GradeComponent): DataResult
+    suspend fun deleteComponent(component: GradeComponent): DataResult
 }

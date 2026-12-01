@@ -24,6 +24,9 @@ interface SubjectDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<SubjectEntity>)
 
+    @Query("DELETE FROM subjects")
+    suspend fun deleteAll()
+
     @Upsert
     suspend fun upsert(item: SubjectEntity)
 
@@ -41,6 +44,9 @@ interface ComponentDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<ComponentEntity>)
+
+    @Query("DELETE FROM components")
+    suspend fun deleteAll()
 
     @Upsert
     suspend fun upsert(item: ComponentEntity)

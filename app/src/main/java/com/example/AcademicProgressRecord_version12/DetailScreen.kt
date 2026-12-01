@@ -17,10 +17,13 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +48,9 @@ fun DetailScreen(
             subjectComponents = state.components,
             onBack = onBack,
             onSaveComponent = viewModel::saveComponent,
-            onDeleteComponent = viewModel::deleteComponent
+            onDeleteComponent = viewModel::deleteComponent,
+            message = state.message,
+            onMessageShown = viewModel::onMessageShown
         )
         state.isLoaded -> Text("Предмет не знайдено")
         else -> CircularProgressIndicator()
@@ -59,11 +64,21 @@ fun DetailContent(
     subjectComponents: List<GradeComponent>,
     onBack: () -> Unit,
     onSaveComponent: (GradeComponent) -> Unit = {},
-    onDeleteComponent: (GradeComponent) -> Unit = {}
+    onDeleteComponent: (GradeComponent) -> Unit = {},
+    message: String? = null,
+    onMessageShown: () -> Unit = {}
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
     var showAddDialog by remember { mutableStateOf(false) }
     var componentToEdit by remember { mutableStateOf<GradeComponent?>(null) }
     var componentToDelete by remember { mutableStateOf<GradeComponent?>(null) }
+
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            onMessageShown()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -76,7 +91,8 @@ fun DetailContent(
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Додати оцінку")
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding),
@@ -162,14 +178,4 @@ fun ComponentCard(
             ItemMenu(onEdit = onEdit, onDelete = onDelete)
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun DetailScreenPreview() {
-    DetailContent(
-        subject = sampleSubjects[0],
-        subjectComponents = sampleComponents.filter { it.subjectId == 1 },
-        onBack = {}
-    )
 }

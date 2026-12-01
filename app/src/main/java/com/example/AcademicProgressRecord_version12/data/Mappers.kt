@@ -5,6 +5,7 @@ import com.example.AcademicProgressRecord_version12.Subject
 import com.example.AcademicProgressRecord_version12.SubjectStatus
 import com.example.AcademicProgressRecord_version12.data.local.ComponentEntity
 import com.example.AcademicProgressRecord_version12.data.local.SubjectEntity
+import com.example.AcademicProgressRecord_version12.data.remote.ComponentRow
 
 fun SubjectEntity.toDomain() = Subject(
     id = id,
@@ -29,3 +30,5 @@ fun Subject.toEntity() = SubjectEntity(
 fun ComponentEntity.toDomain() = GradeComponent(id, subjectId, name, weight, maxScore, score)
 
 fun GradeComponent.toEntity() = ComponentEntity(id, subjectId, name, weight, maxScore, score)
+
+fun ComponentRow.toDomain() = GradeComponent(id, subjectId, name, weight, maxScore, score)
